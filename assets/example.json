@@ -1,0 +1,8 @@
+[
+  {"type":"section","id":"01","en":"Motion","zh":"运动学"},
+  {"type":"paragraph","text":"取竖直向上为正方向。初速度记作 $v_0$，重力加速度大小记作 $g$。"},
+  {"type":"formula","en":"Velocity","zh":"瞬时速度","tex":"v(t)=v_0-gt","note":"到达最高点时 $v(t)=0$。"},
+  {"type":"formula","en":"Height","zh":"竖直高度","tex":"h(t)=h_0+v_0 t-\\frac{1}{2}gt^2"},
+  {"type":"formula","en":"Peak Time","zh":"到达最高点的时间","tex":"t_{\\max}=\\frac{v_0}{g}","note":"假设 $v_0>0$，忽略空气阻力。"},
+  {"type":"callout","text":"**自检**　最高点速度为零，加速度仍然是 $-g$。"}
+]

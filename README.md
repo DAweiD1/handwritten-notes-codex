@@ -1,0 +1,50 @@
+# handwritten-notes
+
+把中英文笔记和 LaTeX 公式排成可打印的手写风格 PDF。支持 Codex、Claude Code 和其他能读取 `SKILL.md` 的 Agent，也可以直接调用 Python。
+
+[下载 v0.1.0 安装包](dist/handwritten-notes-0.1.0.zip?raw=1) · [Agent 使用说明](SKILL.md) · [输入格式与排版参数](references/input.md)
+
+![运动学手写笔记示例，包含中英文标题、上下标和分式](examples/motion.png)
+
+上图节选自[运动学示例](assets/example.json)的渲染结果。公式标题统一为 **English（中文）**，长公式可以另起一行。默认采用 A4 横向三栏，支持竖版、一至三栏和自动分页。笔迹使用矢量轮廓，标题可搜索。
+
+## 让 Agent 使用
+
+将安装包解压到 Agent 的技能目录，确保目录结构为 `handwritten-notes/SKILL.md`。也可以从 GitHub 克隆到本机。以下命令适用于 macOS 和 Linux 的首次安装。
+
+```sh
+git clone https://github.com/DAweiD1/handwritten-notes.git ~/.agents/skills/handwritten-notes
+cd ~/.agents/skills/handwritten-notes
+python3 -m venv .venv
+.venv/bin/python -m pip install -r requirements.txt
+.venv/bin/python -m playwright install chromium
+```
+
+Claude Code 用户可以在 `~/.claude/skills/` 下链接同一份文件。
+
+```sh
+mkdir -p ~/.claude/skills
+ln -s ~/.agents/skills/handwritten-notes ~/.claude/skills/handwritten-notes
+```
+
+在新会话里试试这句提示词。
+
+> 使用 handwritten-notes，把这份笔记的第一页做成手写风格的 PDF。保留公式和注释，英文标题后紧接括号中的中文。请用技能目录内的 .venv 运行脚本，同时输出 PNG 预览。
+
+没有自动发现功能的 Agent 可以直接读取 [SKILL.md](SKILL.md)，从仓库根目录调用脚本。
+
+## 直接生成示例
+
+```sh
+.venv/bin/python scripts/render.py assets/example.json output/motion.pdf --portrait --columns 2 --preview
+```
+
+使用 Python 3.9 或更高版本。macOS 会自动查找 HanziPen SC。其他系统请通过 `--font` 指定包含所需文字和数学符号的本地手写字体。仓库未分发 Apple 字体。切换字体后请检查字宽和换行。
+
+## 输入与限制
+
+- **JSON 或兼容的 HTML** 可以直接渲染。公式由随包提供的 KaTeX 在无头 Chromium 中离线排版。
+- **PDF 或扫描件** 需要先由 Agent 核对文字与公式并整理成 JSON。`scripts/prepare_pdf.py` 可导出指定页面的 PNG 和文本，无法自动还原任意公式。
+- **复杂数学符号和图表** 需要单独校对。请保留 JSON 源文件供修改。
+
+KaTeX 的代码和字体位于 [assets/katex](assets/katex)，附有[原项目许可](assets/katex/LICENSE)。
