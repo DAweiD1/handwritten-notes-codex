@@ -10,6 +10,7 @@ from glob import glob
 from pathlib import Path
 
 import fitz
+import pen as nib
 from fontTools.pens.basePen import BasePen
 from fontTools.pens.boundsPen import BoundsPen
 from fontTools.ttLib import TTFont
@@ -21,6 +22,7 @@ def configure(args, source, measured):
     global items, pdf, ft, gs, cm, cw, W, H, ch
     items, pdf = source, measured
     random.seed(args.seed)
+    nib.motion.seed(args.seed ^ 0xD1A5)
     if args.portrait:
         W, H = H, W
     cw = (W - 2 * margin - (args.columns - 1) * gap) / args.columns
@@ -49,6 +51,7 @@ def configure(args, source, measured):
     gs = [f.getGlyphSet() for f in ft]
     cm = [f.getBestCmap() for f in ft]
     glyph.cache_clear()
+    edge_profile.cache_clear()
     print("Font:", path)
 
 
@@ -90,6 +93,11 @@ def glyph(c, b=0):
     return ft[b]["hmtx"][g][0] * scale, tuple(v * scale for v in bp.bounds), paths
 
 
+@functools.lru_cache(None)
+def edge_profile(c, b):
+    return tuple(nib.contour_profile(glyph(c, b)[2]))
+
+
 W, H = 841.89, 595.28
 margin = 12
 gap = 11.5
@@ -112,31 +120,14 @@ stream = ["1 J 1 j"]
 
 
 def stroke(points, col, w):
-    s = rgb(col) + " RG %.3f w " % w
-    for j, z in enumerate(points):
-        s += " ".join("%.3f" % v for v in z) + (
-            " m " if j == 0 else " c " if len(z) == 6 else " l "
-        )
-    stream.append(s + "S")
+    stream.append(rgb(col) + " rg " + nib.ribbon(points, w))
 
 
-def dash(x, y, w, col, t):
-    d = U(-0.2, 0.2)
-    stroke(
-        [
-            (x, y),
-            (
-                x + w * 0.27,
-                y + U(-0.32, 0.22),
-                x + w * 0.73,
-                y + U(-0.25, 0.3),
-                x + w,
-                y + d,
-            ),
-        ],
-        col,
-        t,
-    )
+def dash(x, y, w, col, t, limit=1.05):
+    # Reserve the same three draws as the earlier cubic for stable adjacent lettering.
+    for _ in range(3):
+        random.random()
+    stroke(nib.horizontal(x, y, w, limit), col, t)
 
 
 @dataclass
@@ -236,7 +227,7 @@ def draw(x, y, w, h, c, b, col, kind):
                 (x + a * 0.19, y + 0.45 * h),
                 (x + a * 0.45, y + h),
                 (x + a, y),
-                (x + w, y + 0.035),
+                *nib.horizontal(x + a, y, w - a, 0.88, roof=True)[1:],
             ],
             col,
             0.56,
@@ -260,11 +251,14 @@ def draw(x, y, w, h, c, b, col, kind):
         )
         return
     if c == "bar":
-        dash(x, y, w, col, U(0.42, 0.56))
+        dash(x, y, w, col, U(0.49, 0.60), b if b else 1.05)
         return
     if c in "⟹⟺":
+        shaft = nib.horizontal(x + 1, y, w - 2, min(0.44, h * 0.08))
         for dy in [0.38, 0.62]:
-            dash(x + 1, y + dy * h, w - 2, col, 0.57)
+            for _ in range(3):
+                random.random()
+            stroke([(u, v + dy * h) for u, v in shaft], col, 0.57)
         for u, sg in [(x + w, -1)] if c == "⟹" else [(x + w, -1), (x, 1)]:
             stroke(
                 [(u + sg * 3.7, y), (u, y + 0.49 * h), (u + sg * 3.9, y + h)], col, 0.65
@@ -326,9 +320,15 @@ def draw(x, y, w, h, c, b, col, kind):
     alpha = U(0.025, 0.085)
     beta = U(0.027, 0.067)
 
+    edges = iter(edge_profile(c, b))
+    # Thin additional edge variation; keep small counters and indices open.
+    gain = min(0.049, 0.0058 * h, 0.008 * w)
+
     def pt(p):
-        a = (p[0] - (l + r) * 0.5) * sx
-        d = ((bt + tp) * 0.5 - p[1]) * sy
+        nx, ny, travel, slowing = next(edges)
+        load = gain * (0.94 * slowing + 0.63 * math.sin(travel + phase))
+        a = (p[0] - (l + r) * 0.5) * sx + nx * load
+        d = ((bt + tp) * 0.5 - p[1]) * sy - ny * load
         return "%.3f %.3f " % (
             cx + a - (tilt + slant) * d + alpha * math.sin(phase + d * 0.86 + a * 0.3),
             cy + d + tilt * a + beta * math.sin(phase + a * 0.95 - d * 0.25),
@@ -484,6 +484,20 @@ def eq(m, f, col=black):
     top = min(a[1] for a in ops)
     bottom = max(a[1] + a[3] for a in ops)
     scale = f / 40
+    # Measure local room above and below each rule in the 40 pt source.
+    for i, (x, y, w, h, k) in enumerate(ops):
+        if k[0] != "bar":
+            continue
+        clearance = min(
+            (
+                max(0, ty - y, y - ty - th) * scale
+                for tx, ty, tw, th, tk in ops
+                if tk[0] not in ("bar", "radical") and tx < x + w and tx + tw > x
+            ),
+            default=2.0,
+        )
+        limit = min(1.05, max(0.045, clearance - 0.74))
+        ops[i] = (x, y, w, h, ("bar", limit, col, "m"))
     return Box(
         r - l,
         top - 100.5,
