@@ -10,6 +10,7 @@ from glob import glob
 from pathlib import Path
 
 import fitz
+import marker
 import pen as nib
 from fontTools.pens.basePen import BasePen
 from fontTools.pens.boundsPen import BoundsPen
@@ -19,7 +20,8 @@ U = random.uniform
 
 
 def configure(args, source, measured):
-    global items, pdf, ft, gs, cm, cw, W, H, ch
+    global items, pdf, ft, gs, cm, cw, W, H, ch, marker_seed
+    marker_seed = args.seed
     items, pdf = source, measured
     random.seed(args.seed)
     nib.motion.seed(args.seed ^ 0xD1A5)
@@ -109,7 +111,6 @@ navy = "173b7d"
 grey = "384359"
 red = "b5492e"
 turq = "136961"
-yellow = "ffe79e"
 
 
 def rgb(col):
@@ -694,12 +695,10 @@ def page(d, cols, blocks):
             if "lec" in it["class"]:
                 y += 1.3
                 dx = 2
-                l = x - 0.6
-                r = x + bx.w + 4
-                h = bx.h
                 stream.append(
-                    rgb(yellow)
-                    + f" rg {l} {y + h * 0.49} m {r} {y + h * 0.38} l {r - 1.5} {y + h + 1} l {l - 0.7} {y + h + 0.72} l h f"
+                    marker.highlight(
+                        x - 0.6, x + bx.w + 4, y, bx.h, f"{marker_seed}:heading:{i}"
+                    )
                 )
             if "concl" in it["class"]:
                 dx = 5
@@ -741,6 +740,8 @@ def page(d, cols, blocks):
             bx.draw(x + dx, y - bx.top)
             y += bx.h + g + extra(i) - (1.3 if "lec" in it["class"] else 0)
     p = d.new_page(width=W, height=H)
+    if any("/HLBody gs" in op for op in stream):
+        marker.resources(d, p)
     ref = d.get_new_xref()
     d.update_object(ref, "<<>>")
     d.update_stream(
