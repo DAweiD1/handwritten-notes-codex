@@ -2,11 +2,15 @@
 
 把中英文笔记和 LaTeX 公式排成可打印的手写风格 PDF。支持 Codex、Claude Code 和其他能读取 `SKILL.md` 的 Agent，也可以直接调用 Python。
 
-[下载 v0.2.0 安装包](dist/handwritten-notes-codex-0.2.0.zip?raw=1) · [Agent 使用说明](SKILL.md) · [输入格式与排版参数](references/input.md)
+[下载 v0.3.0 安装包](dist/handwritten-notes-codex-0.3.0.zip?raw=1) · [Agent 使用说明](SKILL.md) · [输入格式与排版参数](references/input.md)
 
 ![运动学手写笔记示例，包含中英文标题、上下标和分式](examples/motion.png)
 
 上图节选自[运动学示例](assets/example.json)的渲染结果。公式标题统一为 **English（中文）**，长公式可以另起一行。默认采用 A4 横向三栏，支持竖版、一至三栏和自动分页。笔迹使用矢量轮廓，标题可搜索。
+
+## v0.3.0 公式指南排版
+
+\`--style fusion --layout study-guide\` 让双语公式名在左、公式在右。章节用亮红，公式名用亮蓝，公式和说明用近黑。按小节集中解释符号时，将说明安排在各节末尾。详见[布局和配色](references/study-guide.md)。
 
 ## v0.2.0 融合笔迹与三色错位排版
 

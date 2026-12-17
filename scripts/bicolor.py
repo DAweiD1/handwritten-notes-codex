@@ -8,10 +8,16 @@ import ink
 import lettering
 import mathpen
 
+STUDY_GUIDE_RED = "D92D20"
+STUDY_GUIDE_BLUE = "1463D8"
+
 
 def prepare(args, items):
-    args.palette = args.palette or ("trio" if args.style == "fusion" else "duo")
     args.layout = args.layout or ("staggered" if args.style == "fusion" else "aligned")
+    if args.palette is None:
+        args.palette = "study-guide" if args.layout == "study-guide" else (
+            "trio" if args.style == "fusion" else "duo"
+        )
     ends = list(args.ends or [])
     if ends and ends[-1] != len(items):
         ends.append(len(items))
@@ -132,7 +138,32 @@ def formula(it, scale):
     return ink.stack(pts, 1.9)
 
 
-def block(it, scale):
+def study_guide_formula(it, scale):
+    if it.get("stack"):
+        return formula(it, scale)
+    title = ink.label(it)
+    width = ink.cw - 5
+    if title.w > width * 0.43:
+        title = ink.scaleX(title, width * 0.43 / title.w)
+    equation = ink.eq(it.select_one(".math"), 10.1 * scale)
+    left = max(title.w + 5, width * 0.37)
+    right_width = width - left
+    if equation.w > right_width / 0.72:
+        raise ValueError(
+            "Formula is too wide for the right side. Use aligned rows at existing "
+            "relations, a wider column, or an explicit --stack override."
+        )
+    if equation.w > right_width:
+        equation = ink.scaleX(equation, right_width / equation.w)
+    row = ink.centered((0, title), (left, equation))
+    note = it.select_one(".note")
+    if not note:
+        return row
+    note_size = float(it.get("note_size", 8.54))
+    return ink.stack([(0, row), (2.6, rich(note, note_size, width))], 1.45)
+
+
+def block(it, scale, *, study_guide=False):
     if "lec" in it["class"]:
         en = it.select_one(".lec-en").text
         zh = "".join(str(n) for n in it.children if not n.name).strip()
@@ -147,7 +178,7 @@ def block(it, scale):
             raise ValueError("Section heading too long")
         return ink.scaleX(b, min(1, (ink.cw - 7) / b.w))
     if it.has_attr("data-eq"):
-        return formula(it, scale)
+        return (study_guide_formula if study_guide else formula)(it, scale)
     if (
         "plain" in it["class"]
         and not it.find()
@@ -202,6 +233,8 @@ def render(args, items, measured):
     rgb = ink.rgb
     if args.palette == "trio":
         palette = {ink.turq: "AE302A", ink.grey: ink.blue, ink.navy: ink.blue}
+    elif args.palette == "study-guide":
+        palette = {ink.turq: STUDY_GUIDE_RED, ink.blue: STUDY_GUIDE_BLUE}
     else:
         palette = {ink.blue: ink.blue, ink.turq: ink.blue}
     ink.rgb = lambda c: rgb(palette.get(c, ink.black))
@@ -229,7 +262,10 @@ def render(args, items, measured):
     blocks = []
     for i, item in enumerate(items):
         try:
-            b = block(item, args.scales[id(item)])
+            if args.layout == "study-guide":
+                b = block(item, args.scales[id(item)], study_guide=True)
+            else:
+                b = block(item, args.scales[id(item)])
             if not b.ops or b.w > ink.cw + 0.1:
                 raise ValueError("Empty or too wide for this column")
         except (ValueError, KeyError, IndexError) as e:
@@ -237,7 +273,7 @@ def render(args, items, measured):
         blocks.append(b)
     cols = list(ink.columns(blocks, args.ends))
     offsets = (
-        stagger(blocks, cols, items, args.seed) if args.layout == "staggered" else None
+        stagger(blocks, cols, items, args.seed) if args.layout in ("staggered", "study-guide") else None
     )
     d = fitz.open()
     toc = []

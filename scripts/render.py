@@ -35,13 +35,13 @@ def main():
     )
     parser.add_argument(
         "--palette",
-        choices=("duo", "trio"),
-        help="Two inks, or red sections, dark formulas and blue notes",
+        choices=("duo", "trio", "study-guide"),
+        help="Two inks, the original three inks, or bright red sections and blue formula labels",
     )
     parser.add_argument(
         "--layout",
-        choices=("aligned", "staggered"),
-        help="Align columns or gently stagger whole groups",
+        choices=("aligned", "staggered", "study-guide"),
+        help="Align, stagger whole groups, or place formula labels left and formulas right",
     )
     parser.add_argument("--portrait", action="store_true")
     parser.add_argument("--limit", type=int, help="First N input blocks")

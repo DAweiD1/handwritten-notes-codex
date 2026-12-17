@@ -2,7 +2,7 @@
 name: handwritten-notes-codex
 description: "Render handwritten-style bilingual study notes, formula sheets and cheat sheets as printable PDFs. 用于手写体笔记、手写公式、双语速查表和讲义转手写风格 PDF，支持融合笔迹、双色或三色、自然错位排版，保留上下标、分式与同一行的 English（中文）标题。"
 metadata:
-  version: "0.2.0"
+  version: "0.3.0"
 ---
 
 # Handwritten notes · 手写笔记
@@ -12,6 +12,8 @@ metadata:
 ## 按需求选择笔迹
 
 要求融合两套笔迹、手写易读、三色分层或自然错位时，先读[融合笔迹与排版](references/fusion.md)。使用 `--style fusion` 生成三色分组错位版，深红章节、近黑公式及公式名、深蓝注释，页脚只留手写数字。要保留旧版融合排版可加 `--palette duo --layout aligned`。使用 `--style bicolor` 可在无需上游数据时生成自绘双色版。未指定模式时命令行沿用 classic。先按用户需求选择模式，并检查实际输出中的公式、换行和栏间留白。
+
+需要参考手写公式指南布局时，用 \`--style fusion --layout study-guide\`。小节红、左侧中英公式名蓝、右侧公式与文字近黑。将本小节的符号释义放在节末。具体字号、颜色和长公式处理见[公式指南排版](references/study-guide.md)。
 
 ## 从材料到 PDF
 
