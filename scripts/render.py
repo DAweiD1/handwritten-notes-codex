@@ -22,6 +22,27 @@ def main():
     parser.add_argument("input", type=Path, help="Notes JSON or compatible sheet HTML")
     parser.add_argument("output", type=Path, help="New .pdf path")
     parser.add_argument("--columns", type=int, choices=[1, 2, 3])
+    parser.add_argument(
+        "--style",
+        choices=("classic", "bicolor", "fusion"),
+        default="classic",
+        help="Original highlights, local two-color lettering, or verified SDT strokes",
+    )
+    parser.add_argument(
+        "--column-scales",
+        type=lambda s: [float(t) for t in s.split(",")],
+        help="One multiplier or one per explicit column in bicolor/fusion",
+    )
+    parser.add_argument(
+        "--palette",
+        choices=("duo", "trio"),
+        help="Two inks, or red sections, dark formulas and blue notes",
+    )
+    parser.add_argument(
+        "--layout",
+        choices=("aligned", "staggered"),
+        help="Align columns or gently stagger whole groups",
+    )
     parser.add_argument("--portrait", action="store_true")
     parser.add_argument("--limit", type=int, help="First N input blocks")
     parser.add_argument(
@@ -67,8 +88,17 @@ def main():
             if not 1 <= i <= len(items) or "frow" not in items[i - 1]["class"]:
                 parser.error(f"Block {i} is not a formula")
             items[i - 1][key] = val
+    if args.style == "classic":
+        if args.column_scales or args.palette or args.layout:
+            parser.error(
+                "Palette, layout and column scales need --style bicolor or fusion"
+            )
+    else:
+        import bicolor
+
+        bicolor.prepare(args, items)
     measured = measure(expr)
-    doc = ink.render(args, items, measured)
+    doc = (ink if args.style == "classic" else bicolor).render(args, items, measured)
     out = args.output
     paths = (
         [out.with_name(f"{out.stem}-p{i + 1:02d}.png") for i in range(len(doc))]

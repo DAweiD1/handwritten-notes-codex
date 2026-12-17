@@ -1,4 +1,4 @@
 interface:
   display_name: "手写笔记与公式"
-  short_description: "把中英文课程笔记、公式表和复习资料排成可打印的手写风格 PDF"
+  short_description: "生成中英文手写笔记与公式 PDF，支持融合笔迹、三色分层和自然错位"
   default_prompt: "请使用 $handwritten-notes-codex 将这份资料排成手写风格的 PDF，保留公式并统一双语标题。"

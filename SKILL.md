@@ -1,13 +1,17 @@
 ---
 name: handwritten-notes-codex
-description: "Render handwritten-style bilingual study notes, formula sheets and cheat sheets as printable PDFs. 用于手写体笔记、手写公式、双语速查表和讲义转手写风格 PDF，保留上下标、分式与同一行的 English（中文）标题。"
+description: "Render handwritten-style bilingual study notes, formula sheets and cheat sheets as printable PDFs. 用于手写体笔记、手写公式、双语速查表和讲义转手写风格 PDF，支持融合笔迹、双色或三色、自然错位排版，保留上下标、分式与同一行的 English（中文）标题。"
 metadata:
-  version: "0.1.2"
+  version: "0.2.0"
 ---
 
 # Handwritten notes · 手写笔记
 
 把用户提供的材料排成手写风格的矢量 PDF。默认白纸、蓝色双语标题、深蓝黑正文和公式、黄色章节标记、蓝色括线总结。章节高亮模拟扁头荧光笔斜落、行进时轻微起伏、顿笔积色及提笔收尾。半透明色层位于文字下方。每个字的轮廓、倾角、落笔位置和粗细有轻微变化。分数线根据长度和相邻字符的空隙微调弧度，根号顶线和长箭头沿连续曲线绘制。符号笔画按转弯、起笔和收笔模拟速度与笔压，普通字形沿轮廓微调粗细。模拟值不代表真实书写者的笔顺、速度或压力。默认固定随机种子以便复现。公式标题始终保持 **English（中文）** 同行，过长的公式另起一行。沿用用户指定的内容、页数、语言和纸张要求。
+
+## 按需求选择笔迹
+
+要求融合两套笔迹、手写易读、三色分层或自然错位时，先读[融合笔迹与排版](references/fusion.md)。使用 `--style fusion` 生成三色分组错位版，深红章节、近黑公式及公式名、深蓝注释，页脚只留手写数字。要保留旧版融合排版可加 `--palette duo --layout aligned`。使用 `--style bicolor` 可在无需上游数据时生成自绘双色版。未指定模式时命令行沿用 classic。先按用户需求选择模式，并检查实际输出中的公式、换行和栏间留白。
 
 ## 从材料到 PDF
 

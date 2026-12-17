@@ -507,7 +507,7 @@ def eq(m, f, col=black):
     ).put(0, 0, scale, scale)
 
 
-def rich(t, f, col, width):
+def rich(t, f, col, width, token_pattern=r"[a-zA-Z0-9]+|."):
     tokens = []
     for n in t.children:
         if getattr(n, "name", None) == "span":
@@ -515,7 +515,7 @@ def rich(t, f, col, width):
             continue
         bold = getattr(n, "name", None) == "b"
         s = n.get_text() if bold else str(n)
-        for v in re.findall(r"[a-zA-Z0-9]+|.", s):
+        for v in re.findall(token_pattern, s):
             tokens.append((v, txt(v, f, navy if bold else col, int(bold), 0.975)))
 
     def assemble(arr):
@@ -681,7 +681,7 @@ def columns(blocks, ends):
         yield a, b, min(6, round(free / max(1, b - a - 1), 2))
 
 
-def page(d, cols, blocks):
+def page(d, cols, blocks, footer=None, offsets=None):
     stream.clear()
     stream.append("1 J 1 j")
     titles = []
@@ -692,23 +692,32 @@ def page(d, cols, blocks):
             bx = blocks[i]
             it = items[i]
             dx = U(-0.3, 0.55)
+            if offsets is not None:
+                dx, dy = offsets[i]
+                y += dy
             if "lec" in it["class"]:
                 y += 1.3
-                dx = 2
+                dx = 2 if offsets is None else dx
+                start = x if offsets is None else x + dx - 2
                 stream.append(
                     marker.highlight(
-                        x - 0.6, x + bx.w + 4, y, bx.h, f"{marker_seed}:heading:{i}"
+                        start - 0.6,
+                        start + bx.w + 4,
+                        y,
+                        bx.h,
+                        f"{marker_seed}:heading:{i}",
                     )
                 )
             if "concl" in it["class"]:
-                dx = 5
+                origin = x if offsets is None else x + dx
+                dx = 5 + origin - x
                 stroke(
                     [
-                        (x + 2.6, y + 0.5),
-                        (x + 0.5, y + 0.65),
-                        (x + U(-0.42, 0.43), y + bx.h * 0.61),
-                        (x + 0.18, y + bx.h - 0.28),
-                        (x + 2.5, y + bx.h - 0.52),
+                        (origin + 2.6, y + 0.5),
+                        (origin + 0.5, y + 0.65),
+                        (origin + U(-0.42, 0.43), y + bx.h * 0.61),
+                        (origin + 0.18, y + bx.h - 0.28),
+                        (origin + 2.5, y + bx.h - 0.52),
                     ],
                     blue,
                     0.79,
@@ -739,6 +748,8 @@ def page(d, cols, blocks):
                     letters = letters[n:]
             bx.draw(x + dx, y - bx.top)
             y += bx.h + g + extra(i) - (1.3 if "lec" in it["class"] else 0)
+    if footer is not None:
+        footer(len(d) + 1)
     p = d.new_page(width=W, height=H)
     if any("/HLBody gs" in op for op in stream):
         marker.resources(d, p)
