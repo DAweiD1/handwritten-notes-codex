@@ -1,4 +1,4 @@
-# handwritten-notes
+# handwritten-notes-codex
 
 把中英文笔记和 LaTeX 公式排成可打印的手写风格 PDF。支持 Codex、Claude Code 和其他能读取 `SKILL.md` 的 Agent，也可以直接调用 Python。
 
@@ -22,11 +22,11 @@
 
 ## 让 Agent 使用
 
-将安装包解压到 Agent 的技能目录，确保目录结构为 `handwritten-notes/SKILL.md`。也可以从 GitHub 克隆到本机。以下命令适用于 macOS 和 Linux 的首次安装。
+将安装包解压到 Agent 的技能目录，确保目录结构为 `handwritten-notes-codex/SKILL.md`。也可以从 GitHub 克隆到本机。以下命令适用于 macOS 和 Linux 的首次安装。
 
 ```sh
-git clone https://github.com/DAweiD1/handwritten-notes.git ~/.agents/skills/handwritten-notes
-cd ~/.agents/skills/handwritten-notes
+git clone https://github.com/DAweiD1/handwritten-notes-codex.git ~/.agents/skills/handwritten-notes-codex
+cd ~/.agents/skills/handwritten-notes-codex
 python3 -m venv .venv
 .venv/bin/python -m pip install -r requirements.txt
 .venv/bin/python -m playwright install chromium
@@ -36,12 +36,12 @@ Claude Code 用户可以在 `~/.claude/skills/` 下链接同一份文件。
 
 ```sh
 mkdir -p ~/.claude/skills
-ln -s ~/.agents/skills/handwritten-notes ~/.claude/skills/handwritten-notes
+ln -s ~/.agents/skills/handwritten-notes-codex ~/.claude/skills/handwritten-notes-codex
 ```
 
 在新会话里试试这句提示词。
 
-> 使用 handwritten-notes，把这份笔记的第一页做成手写风格的 PDF。保留公式和注释，英文标题后紧接括号中的中文。请用技能目录内的 .venv 运行脚本，同时输出 PNG 预览。
+> 使用 handwritten-notes-codex，把这份笔记的第一页做成手写风格的 PDF。保留公式和注释，英文标题后紧接括号中的中文。请用技能目录内的 .venv 运行脚本，同时输出 PNG 预览。
 
 没有自动发现功能的 Agent 可以直接读取 [SKILL.md](SKILL.md)，从仓库根目录调用脚本。
 

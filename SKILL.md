@@ -1,5 +1,5 @@
 ---
-name: handwritten-notes
+name: handwritten-notes-codex
 description: "Render handwritten-style bilingual study notes, formula sheets and cheat sheets as printable PDFs. 用于手写体笔记、手写公式、双语速查表和讲义转手写风格 PDF，保留上下标、分式与同一行的 English（中文）标题。"
 metadata:
   version: "0.1.2"
@@ -30,4 +30,4 @@ macOS 自动查找 HanziPen SC（翩翩体）。其他环境通过 `--font /path
 
 ## 跨 Agent 使用
 
-将完整的 `handwritten-notes` 目录放入宿主支持的 skills 路径，保留相对路径和 assets。缺少 Skill 自动发现功能时，把此文件作为工作说明交给 Agent，让它在本目录调用 `python3 scripts/render.py --help`。Windows 可将命令中的 python3 换成当前虚拟环境的 python，并使用本地输出路径。
+将完整的 `handwritten-notes-codex` 目录放入宿主支持的 skills 路径，保留相对路径和 assets。缺少 Skill 自动发现功能时，把此文件作为工作说明交给 Agent，让它在本目录调用 `python3 scripts/render.py --help`。Windows 可将命令中的 python3 换成当前虚拟环境的 python，并使用本地输出路径。

@@ -780,7 +780,7 @@ def render(args, source, measured):
     for start in range(0, len(cols), args.columns):
         page(d, cols[start : start + args.columns], blocks)
     d.set_metadata(
-        {"title": args.input.stem, "creator": "handwritten-notes " + args.version}
+        {"title": args.input.stem, "creator": "handwritten-notes-codex " + args.version}
     )
     print(
         f"{len(items)} blocks, {sum(it.has_attr('data-eq') for it in items)} formula titles, {len(d)} pages. Column ends:",
