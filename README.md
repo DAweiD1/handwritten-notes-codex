@@ -10,7 +10,7 @@
 
 ## v0.3.0 公式指南排版
 
-\`--style fusion --layout study-guide\` 让双语公式名在左、公式在右。章节用亮红，公式名用亮蓝，公式和说明用近黑。按小节集中解释符号时，将说明安排在各节末尾。详见[布局和配色](references/study-guide.md)。
+`--style fusion --layout study-guide` 让双语公式名在左、公式在右。章节用亮红，公式名用亮蓝，公式和说明用近黑。按小节集中解释符号时，将说明安排在各节末尾。详见[布局和配色](references/study-guide.md)。
 
 ## v0.2.0 融合笔迹与三色错位排版
 
