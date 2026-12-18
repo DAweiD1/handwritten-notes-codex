@@ -1,4 +1,4 @@
-"""Group multiline formula-guide expressions without changing their TeX source.
+"""Group multiline formula-guide expressions into separately measured rows.
 
 Aligned rows are measured separately, like the source sheet does, so a group
 can have any number of rows and tall delimiters keep their own height.
@@ -9,30 +9,44 @@ import re
 import ink
 
 ALIGNED = re.compile(
-    r"\\begin\{(?P<env>aligned|alignedat|gathered|split)\}(?P<body>.*)\\end\{(?P=env)\}",
+    r"\\begin\{(?P<env>alignedat|aligned|alignat|align|gathered|gather|split)\*?\}"
+    r"(?P<body>.*)\\end\{(?P=env)\*?\}",
     re.DOTALL,
 )
-TOKEN = re.compile(r"\\(?:[A-Za-z]+|[^\n])|[{}]")
+TOKEN = re.compile(r"\\(?:[A-Za-z]+|[^\n])|[{}]|\[|\]|&")
+COMMAND = re.compile(r"\\([A-Za-z]+)\s*$")
+DELIMITER_OPEN = {"left", "bigl", "Bigl", "biggl", "Biggl"}
+DELIMITER_CLOSE = {"right", "bigr", "Bigr", "biggr", "Biggr"}
+OPTIONAL_ARGUMENT = {"sqrt", "smash", "rule", "xrightarrow", "xleftarrow"}
 
 
 def top_level(tex, separator):
-    """Find separators outside TeX groups, environments and scalable delimiters."""
-    groups = environments = delimiters = 0
+    """Find separators outside groups, environments, delimiters and optional args."""
+    groups = environments = delimiters = brackets = 0
     for match in TOKEN.finditer(tex):
         token = match.group()
-        if token == separator and groups == environments == delimiters == 0:
+        if token == separator and not (groups or environments or delimiters or brackets):
             yield match
         if token == "{":
             groups += 1
         elif token == "}":
             groups -= 1
+        elif token == "[":
+            command = COMMAND.search(tex[: match.start()])
+            if groups == 0 and (
+                brackets or (command and command.group(1) in OPTIONAL_ARGUMENT)
+            ):
+                brackets += 1
+        elif token == "]":
+            if groups == 0 and brackets:
+                brackets -= 1
         elif token == r"\begin":
             environments += 1
         elif token == r"\end":
             environments -= 1
-        elif token == r"\left":
+        elif token.lstrip("\\") in DELIMITER_OPEN:
             delimiters += 1
-        elif token == r"\right":
+        elif token.lstrip("\\") in DELIMITER_CLOSE:
             delimiters -= 1
 
 
@@ -46,21 +60,49 @@ def split_at(tex, separator):
     return parts
 
 
+def break_at(tex):
+    """Split at top-level \\\\ and consume a following spacing argument."""
+    parts = []
+    start = 0
+    for delimiter in top_level(tex, r"\\"):
+        parts.append(tex[start:delimiter.start()].strip())
+        start = delimiter.end()
+        while start < len(tex) and tex[start].isspace():
+            start += 1
+        if start < len(tex) and tex[start] == "*":
+            start += 1
+        spacing = re.match(r"\s*\[[^\]]*\]", tex[start:])
+        if spacing:
+            start += spacing.end()
+    parts.append(tex[start:].strip())
+    return parts
+
+
 def strip_row(row):
-    """Remove alignment tabs and optional row spacing from a measured row."""
-    row = re.sub(r"^\s*\[[^\]]*\]\s*", "", row)
-    return re.sub(r"(?<!\\)&", "", row).strip()
+    """Replace top-level alignment tabs in a measured row, preserving nested ones."""
+    amps = list(top_level(row, "&"))
+    if not amps:
+        return row.strip()
+    if len(amps) == 1:
+        return (row[: amps[0].start()] + row[amps[0].end() :]).strip()
+    cells = []
+    start = 0
+    for amp in amps:
+        cells.append(row[start : amp.start()].strip())
+        start = amp.end()
+    cells.append(row[start:].strip())
+    return r"\quad ".join(cell for cell in cells if cell)
 
 
 def aligned_rows(match):
-    """Rows of an aligned/gathered block, split at \\\\ and top-level \\qquad."""
+    """Rows of a multiline block, split at \\\\ and top-level \\qquad."""
     body = match["body"]
-    if match["env"] == "alignedat":
+    if match["env"] in {"alignedat", "alignat"}:
         body = re.sub(r"^\s*\{[^{}]*\}", "", body, count=1)
     rows = []
-    for line in split_at(body, r"\\"):
+    for line in break_at(body):
         rows.extend(split_at(line, r"\qquad"))
-    return [strip_row(row) for row in rows]
+    return [strip_row(row) for row in rows if row.strip()]
 
 
 def prepare(items, expressions):
@@ -72,7 +114,8 @@ def prepare(items, expressions):
         aligned = ALIGNED.fullmatch(tex)
         if aligned:
             rows = aligned_rows(aligned)
-            if len(rows) < 2 or not all(rows):
+            rows = [row for row in rows if row]
+            if len(rows) < 2:
                 continue
             index = int(node["idx"])
             expressions[index] = (rows[0], True)
@@ -83,8 +126,8 @@ def prepare(items, expressions):
             node["data-guide-rows"] = [str(i) for i in ids]
             node["data-guide-multiline"] = "1"
             continue
-        parts = split_at(tex, r"\qquad")
-        if len(parts) > 1 and all(parts):
+        parts = [part for part in split_at(tex, r"\qquad") if part]
+        if len(parts) > 1:
             start = len(expressions)
             node["data-guide-rows"] = [str(i) for i in range(start, start + len(parts))]
             expressions.extend((part, True) for part in parts)

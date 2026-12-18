@@ -2,7 +2,7 @@
 name: handwritten-notes-codex
 description: "Render handwritten-style bilingual study notes and LaTeX formula sheets as printable PDFs. 用于手写体笔记、手写公式、双语速查表和讲义转手写风格 PDF，支持融合笔迹、双色或三色、自然错位排版，保留上下标、分式与同一行的 English（中文）标题。"
 metadata:
-  version: "0.5.0"
+  version: "0.5.1"
 ---
 
 # Handwritten notes · 手写笔记
