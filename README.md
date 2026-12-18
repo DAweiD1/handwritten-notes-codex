@@ -2,13 +2,21 @@
 
 把中英文笔记、说明文字和 LaTeX 公式转换成手写风格 PDF。支持 Codex、Claude Code 和其他能读取 `SKILL.md` 的 Agent，也可以直接用 Python 渲染。
 
-[下载 v0.3.0 安装包](dist/handwritten-notes-codex-0.3.0.zip?raw=1) · [Agent 使用说明](SKILL.md) · [输入格式与排版参数](references/input.md)
+[下载 v0.5.0 安装包](dist/handwritten-notes-codex-0.5.0.zip?raw=1) · [Agent 使用说明](SKILL.md) · [输入格式与排版参数](references/input.md)
 
 [![Codex 将双语笔记排成三栏手写风格 PDF，含笔迹局部放大](examples/rendered-preview.png)](examples/rendered-preview.png)
 
 样图来自本仓库 v0.3.0 的实际 PDF 输出，使用自带笔迹渲染、文楷字体和公式指南布局。点击图片可放大查看字形、分式和上下标。[样例输入](examples/showcase.json)
 
 支持 A4 横向或竖向、一至三栏和自动分页。笔迹使用矢量轮廓，标题可搜索。
+
+## v0.5.0 多行公式归组
+
+公式指南用一个手写左大括号标出同一条公式的各行。适用于同时列出的方程，以及因栏宽分行的推导。使用 `aligned` 显式分行，或在可换行处使用 `\qquad`。详见[公式指南排版](references/study-guide.md)。
+
+## v0.4.0 公式指南布局与笔迹
+
+公式指南按内容错开栏首、行距和横向位置。主标题保留两位章号，小节省略前导零。融合模式包含多种英文字母轮廓、常用手写数字和四种分段大括号。
 
 ## v0.3.0 公式指南排版
 

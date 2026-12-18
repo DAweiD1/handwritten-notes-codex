@@ -4,9 +4,12 @@ from functools import partial
 from random import Random
 
 import fitz
+
+import formula_groups
 import ink
 import lettering
 import mathpen
+import study_guide_layout
 
 STUDY_GUIDE_RED = "D92D20"
 STUDY_GUIDE_BLUE = "1463D8"
@@ -18,6 +21,11 @@ def prepare(args, items):
         args.palette = "study-guide" if args.layout == "study-guide" else (
             "trio" if args.style == "fusion" else "duo"
         )
+    if args.layout == "study-guide":
+        for item in items:
+            heading = item.select_one(".lecid") if "lec" in item["class"] else None
+            if heading is not None:
+                heading.string = study_guide_layout.subsection_id(heading.get_text())
     ends = list(args.ends or [])
     if ends and ends[-1] != len(items):
         ends.append(len(items))
@@ -94,13 +102,18 @@ def rich(node, size, width):
     return ink.rich(node, size, color, width, r"\d+(?:\.\d+)?%?|[a-zA-Z0-9]+|.")
 
 
-def formula(it, scale):
+def formula(it, scale, *, group_multiline=False):
     lab = ink.label(it)
-    fx = ink.eq(it.select_one(".math"), 10.1 * scale)
+    width = ink.cw - 1
+    node = it.select_one(".math")
+    fx = (
+        formula_groups.equation(node, 10.1 * scale, width - 3)
+        if group_multiline
+        else ink.eq(node, 10.1 * scale)
+    )
     note = it.select_one(".note")
     size = float(it.get("note_size", 8.54))
     n = rich(note, 10 if size == 8.54 else size, ink.cw - 5) if note else None
-    width = ink.cw - 1
     if fx.w > 1.25 * width:
         raise ValueError("Formula too wide, split at a relation or use fewer columns")
     if fx.w > width - 3:
@@ -140,14 +153,14 @@ def formula(it, scale):
 
 def study_guide_formula(it, scale):
     if it.get("stack"):
-        return formula(it, scale)
+        return formula(it, scale, group_multiline=True)
     title = ink.label(it)
     width = ink.cw - 5
     if title.w > width * 0.43:
         title = ink.scaleX(title, width * 0.43 / title.w)
-    equation = ink.eq(it.select_one(".math"), 10.1 * scale)
     left = max(title.w + 5, width * 0.37)
     right_width = width - left
+    equation = formula_groups.equation(it.select_one(".math"), 10.1 * scale, right_width)
     if equation.w > right_width / 0.72:
         raise ValueError(
             "Formula is too wide for the right side. Use aligned rows at existing "
@@ -259,6 +272,10 @@ def render(args, items, measured):
 
         hands.install(ink, args.seed)
         metadata["subject"] = hands.credit
+        if args.layout == "study-guide":
+            import guide_lettering
+
+            guide_lettering.install(args.seed)
     blocks = []
     for i, item in enumerate(items):
         try:
@@ -272,9 +289,14 @@ def render(args, items, measured):
             raise ValueError(f"Block {i + 1}: {e}") from e
         blocks.append(b)
     cols = list(ink.columns(blocks, args.ends))
-    offsets = (
-        stagger(blocks, cols, items, args.seed) if args.layout in ("staggered", "study-guide") else None
-    )
+    offsets = None
+    if args.layout == "study-guide":
+        offsets = study_guide_layout.stagger(
+            blocks, cols, items, width=ink.cw, height=ink.ch,
+            per_page=args.columns, seed=args.seed, extra_height=ink.extra,
+        )
+    elif args.layout == "staggered":
+        offsets = stagger(blocks, cols, items, args.seed)
     d = fitz.open()
     toc = []
     for start in range(0, len(cols), args.columns):

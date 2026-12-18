@@ -97,6 +97,10 @@ def main():
         import bicolor
 
         bicolor.prepare(args, items)
+        if args.layout == "study-guide":
+            from formula_groups import prepare
+
+            prepare(items, expr)
     measured = measure(expr)
     doc = (ink if args.style == "classic" else bicolor).render(args, items, measured)
     out = args.output
