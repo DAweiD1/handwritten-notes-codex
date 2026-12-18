@@ -1,0 +1,170 @@
+[
+  {
+    "type": "section",
+    "id": "02",
+    "en": "Motion",
+    "zh": "直线运动"
+  },
+  {
+    "type": "paragraph",
+    "text": "匀加速只在加速度恒定时成立。"
+  },
+  {
+    "type": "formula",
+    "en": "Mean velocity",
+    "zh": "平均速度",
+    "tex": "\\bar v=\\frac{x-x_0}{t}"
+  },
+  {
+    "type": "formula",
+    "en": "Velocity",
+    "zh": "瞬时速度",
+    "tex": "v=v_0+at"
+  },
+  {
+    "type": "formula",
+    "en": "Position",
+    "zh": "位置",
+    "tex": "x=x_0+v_0t+\\frac{1}{2}at^2"
+  },
+  {
+    "type": "formula",
+    "en": "Squared speed",
+    "zh": "速度平方",
+    "tex": "v^2=v_0^2+2a(x-x_0)"
+  },
+  {
+    "type": "formula",
+    "en": "Momentum",
+    "zh": "动量",
+    "tex": "p=mv"
+  },
+  {
+    "type": "formula",
+    "en": "Kinetic energy",
+    "zh": "动能",
+    "tex": "E_k=\\frac{1}{2}mv^2"
+  },
+  {
+    "type": "formula",
+    "en": "Net force",
+    "zh": "合力",
+    "tex": "F=ma"
+  },
+  {
+    "type": "paragraph",
+    "text": "式中　$x_0,v_0$ 是初始位置和速度，$a$ 为加速度，$m$ 为质量。位移有方向。"
+  },
+  {
+    "type": "section",
+    "id": "03",
+    "en": "Oscillation",
+    "zh": "简谐振动"
+  },
+  {
+    "type": "paragraph",
+    "text": "理想弹簧在平衡位置附近往复运动。"
+  },
+  {
+    "type": "formula",
+    "en": "Restoring force",
+    "zh": "回复力",
+    "tex": "F=-kx"
+  },
+  {
+    "type": "formula",
+    "en": "Angular frequency",
+    "zh": "角频率",
+    "tex": "\\omega=\\sqrt{\\frac{k}{m}}"
+  },
+  {
+    "type": "formula",
+    "en": "Period",
+    "zh": "周期",
+    "tex": "T=\\frac{2\\pi}{\\omega}"
+  },
+  {
+    "type": "formula",
+    "en": "Displacement",
+    "zh": "位移",
+    "tex": "x(t)=A\\cos(\\omega t+\\phi)"
+  },
+  {
+    "type": "formula",
+    "en": "Acceleration",
+    "zh": "加速度",
+    "tex": "a=-\\omega^2x"
+  },
+  {
+    "type": "formula",
+    "en": "Potential energy",
+    "zh": "势能",
+    "tex": "U=\\frac{1}{2}kx^2"
+  },
+  {
+    "type": "formula",
+    "en": "Total energy",
+    "zh": "总能量",
+    "tex": "E=\\frac{1}{2}kA^2"
+  },
+  {
+    "type": "paragraph",
+    "text": "式中　$A$ 是振幅，$\\phi$ 是初相位。无阻尼时，总能量保持恒定。"
+  },
+  {
+    "type": "section",
+    "id": "04",
+    "en": "Sampling",
+    "zh": "随机抽样"
+  },
+  {
+    "type": "paragraph",
+    "text": "用样本均值概括一组重复测量。"
+  },
+  {
+    "type": "formula",
+    "en": "Sample mean",
+    "zh": "样本均值",
+    "tex": "\\bar x=\\frac{1}{n}\\sum_{i=1}^{n}x_i"
+  },
+  {
+    "type": "formula",
+    "en": "Sample variance",
+    "zh": "样本方差",
+    "tex": "s^2=\\frac{\\sum_i(x_i-\\bar x)^2}{n-1}"
+  },
+  {
+    "type": "formula",
+    "en": "Standard error",
+    "zh": "标准误",
+    "tex": "SE=\\frac{s}{\\sqrt n}"
+  },
+  {
+    "type": "formula",
+    "en": "Z score",
+    "zh": "标准分数",
+    "tex": "z=\\frac{x-\\mu}{\\sigma}"
+  },
+  {
+    "type": "formula",
+    "en": "Normal density",
+    "zh": "正态密度",
+    "tex": "\\phi(z)=\\frac{e^{-z^2/2}}{\\sqrt{2\\pi}}"
+  },
+  {
+    "type": "formula",
+    "en": "Linear shift",
+    "zh": "均值变换",
+    "tex": "E[aX+b]=aE[X]+b"
+  },
+  {
+    "type": "formula",
+    "en": "Variance scale",
+    "zh": "方差缩放",
+    "tex": "\\mathrm{Var}(aX+b)=a^2\\mathrm{Var}(X)"
+  },
+  {
+    "type": "paragraph",
+    "text": "式中　$n$ 是样本量。标准误衡量均值的波动，标准差衡量单次观测的离散程度。"
+  }
+]

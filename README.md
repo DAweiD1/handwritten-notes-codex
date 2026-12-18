@@ -1,12 +1,14 @@
 # handwritten-notes-codex
 
-把中英文笔记和 LaTeX 公式排成可打印的手写风格 PDF。支持 Codex、Claude Code 和其他能读取 `SKILL.md` 的 Agent，也可以直接调用 Python。
+把中英文笔记、说明文字和 LaTeX 公式转换成手写风格 PDF。支持 Codex、Claude Code 和其他能读取 `SKILL.md` 的 Agent，也可以直接用 Python 渲染。
 
 [下载 v0.3.0 安装包](dist/handwritten-notes-codex-0.3.0.zip?raw=1) · [Agent 使用说明](SKILL.md) · [输入格式与排版参数](references/input.md)
 
-![运动学手写笔记示例，包含中英文标题、上下标和分式](examples/motion.png)
+[![Codex 将双语笔记排成三栏手写风格 PDF，含笔迹局部放大](examples/rendered-preview.png)](examples/rendered-preview.png)
 
-上图节选自[运动学示例](assets/example.json)的渲染结果。公式标题统一为 **English（中文）**，长公式可以另起一行。默认采用 A4 横向三栏，支持竖版、一至三栏和自动分页。笔迹使用矢量轮廓，标题可搜索。
+样图来自本仓库 v0.3.0 的实际 PDF 输出，使用自带笔迹渲染、文楷字体和公式指南布局。点击图片可放大查看字形、分式和上下标。[样例输入](examples/showcase.json)
+
+支持 A4 横向或竖向、一至三栏和自动分页。笔迹使用矢量轮廓，标题可搜索。
 
 ## v0.3.0 公式指南排版
 
@@ -56,6 +58,16 @@ ln -s ~/.agents/skills/handwritten-notes-codex ~/.claude/skills/handwritten-note
 没有自动发现功能的 Agent 可以直接读取 [SKILL.md](SKILL.md)，从仓库根目录调用脚本。
 
 ## 直接生成示例
+
+用本地文楷字体复现上方样图。
+
+```sh
+.venv/bin/python scripts/render.py examples/showcase.json showcase.pdf \
+  --style bicolor --layout study-guide --ends 10,20,30 \
+  --column-scales 1.10 --font /path/to/LXGWWenKai.ttf
+```
+
+也可以试试竖版双栏。
 
 ```sh
 .venv/bin/python scripts/render.py assets/example.json output/motion.pdf --portrait --columns 2 --preview
